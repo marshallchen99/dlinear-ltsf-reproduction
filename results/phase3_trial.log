@@ -1,0 +1,92 @@
+
+========== ETTh1  pred_len=96  (seq_len=96) ==========
+  [Last-Value ] MSE=1.2944 MAE=0.7132 | OT MSE=0.0693 MAE=0.2033  ()
+  [HistMean   ] MSE=0.7008 MAE=0.5581 | OT MSE=0.0667 MAE=0.1985  ()
+  [LinearReg  ] MSE=0.3827 MAE=0.3942 | OT MSE=0.0772 MAE=0.2054  (closed-form, shared across vars)
+  [ARIMA      ] MSE= MAE= | OT MSE=0.0654 MAE=0.1991  (univariate OT, 100 windows, n_fail=0)
+  [DLinear    ] MSE=0.3846 MAE=0.3962 | OT MSE=0.082 MAE=0.2126 | params=18,624 time=4.3s
+  [Linear     ] MSE=0.3919 MAE=0.4061 | OT MSE=0.1145 MAE=0.2625 | params=9,312 time=2.1s
+  [NLinear    ] MSE=0.3897 MAE=0.3971 | OT MSE=0.0552 MAE=0.1804 | params=9,312 time=3.1s
+  [Transformer] MSE=0.5301 MAE=0.5174 | OT MSE=0.2285 MAE=0.4115 | params=77,223 time=55.3s
+  [LSTM       ] MSE=0.8623 MAE=0.7261 | OT MSE=0.5126 MAE=0.6626 | params=95,648 time=18.2s
+
+========== ETTh1  pred_len=192  (seq_len=96) ==========
+  [Last-Value ] MSE=1.3249 MAE=0.7331 | OT MSE=0.092 MAE=0.2357  ()
+  [HistMean   ] MSE=0.7183 MAE=0.5705 | OT MSE=0.0834 MAE=0.2248  ()
+  [LinearReg  ] MSE=0.4327 MAE=0.4252 | OT MSE=0.1149 MAE=0.254  (closed-form, shared across vars)
+  [ARIMA      ] MSE= MAE= | OT MSE=0.0937 MAE=0.2389  (univariate OT, 100 windows, n_fail=0)
+  [DLinear    ] MSE=0.4483 MAE=0.4439 | OT MSE=0.1697 MAE=0.3259 | params=37,248 time=3.5s
+  [Linear     ] MSE=0.4329 MAE=0.426 | OT MSE=0.1201 MAE=0.2611 | params=18,624 time=4.4s
+  [NLinear    ] MSE=0.4349 MAE=0.4221 | OT MSE=0.0742 MAE=0.2107 | params=18,624 time=3.5s
+  [Transformer] MSE=0.7709 MAE=0.6839 | OT MSE=0.4368 MAE=0.6034 | params=86,535 time=53.3s
+  [LSTM       ] MSE=0.9742 MAE=0.7917 | OT MSE=0.8676 MAE=0.8772 | params=139,328 time=17.0s
+
+========== ETTh1  pred_len=336  (seq_len=96) ==========
+  [Last-Value ] MSE=1.3299 MAE=0.746 | OT MSE=0.1133 MAE=0.2652  ()
+  [HistMean   ] MSE=0.7229 MAE=0.5809 | OT MSE=0.0976 MAE=0.2479  ()
+  [LinearReg  ] MSE=0.4767 MAE=0.4518 | OT MSE=0.1622 MAE=0.3153  (closed-form, shared across vars)
+  [ARIMA      ] MSE= MAE= | OT MSE=0.1141 MAE=0.2655  (univariate OT, 100 windows, n_fail=0)
+  [DLinear    ] MSE=0.4794 MAE=0.4554 | OT MSE=0.1813 MAE=0.3381 | params=65,184 time=5.3s
+  [Linear     ] MSE=0.5045 MAE=0.4789 | OT MSE=0.277 MAE=0.4252 | params=32,592 time=2.1s
+  [NLinear    ] MSE=0.4762 MAE=0.4431 | OT MSE=0.088 MAE=0.234 | params=32,592 time=5.0s
+  [Transformer] MSE=0.8362 MAE=0.7196 | OT MSE=0.4902 MAE=0.6409 | params=100,503 time=54.9s
+  [LSTM       ] MSE=1.0503 MAE=0.8238 | OT MSE=0.8575 MAE=0.8551 | params=204,848 time=22.9s
+
+========== ETTh1  pred_len=720  (seq_len=96) ==========
+  [Last-Value ] MSE=1.3351 MAE=0.755 | OT MSE=0.1292 MAE=0.2834  ()
+  [HistMean   ] MSE=0.7116 MAE=0.5953 | OT MSE=0.1093 MAE=0.261  ()
+  [LinearReg  ] MSE=0.5015 MAE=0.498 | OT MSE=0.3224 MAE=0.4878  (closed-form, shared across vars)
+  [ARIMA      ] MSE= MAE= | OT MSE=0.1418 MAE=0.2958  (univariate OT, 100 windows, n_fail=0)
+  [DLinear    ] MSE=0.5424 MAE=0.5309 | OT MSE=0.4514 MAE=0.5914 | params=139,680 time=3.9s
+  [Linear     ] MSE=0.5224 MAE=0.5136 | OT MSE=0.4023 MAE=0.5474 | params=69,840 time=3.0s
+  [NLinear    ] MSE=0.4719 MAE=0.4629 | OT MSE=0.0904 MAE=0.2379 | params=69,840 time=4.3s
+  [Transformer] MSE=1.0602 MAE=0.842 | OT MSE=0.9255 MAE=0.9103 | params=137,751 time=64.0s
+  [LSTM       ] MSE=1.0567 MAE=0.8277 | OT MSE=0.9203 MAE=0.8983 | params=379,568 time=20.3s
+
+========== Exchange  pred_len=96  (seq_len=96) ==========
+  [Last-Value ] MSE=0.0811 MAE=0.1964 | OT MSE=0.0669 MAE=0.1952  ()
+  [HistMean   ] MSE=0.1394 MAE=0.2694 | OT MSE=0.108 MAE=0.2569  ()
+  [LinearReg  ] MSE=0.0804 MAE=0.2023 | OT MSE=0.0713 MAE=0.2026  (closed-form, shared across vars)
+  [ARIMA      ] MSE= MAE= | OT MSE=0.0731 MAE=0.2029  (univariate OT, 100 windows, n_fail=0)
+  [DLinear    ] MSE=0.0772 MAE=0.1965 | OT MSE=0.0622 MAE=0.1908 | params=18,624 time=2.2s
+  [Linear     ] MSE=0.0911 MAE=0.2131 | OT MSE=0.0825 MAE=0.2221 | params=9,312 time=1.1s
+  [NLinear    ] MSE=0.0869 MAE=0.2032 | OT MSE=0.0699 MAE=0.1984 | params=9,312 time=1.3s
+  [Transformer] MSE=0.6133 MAE=0.6143 | OT MSE=0.8256 MAE=0.8111 | params=77,352 time=31.9s
+  [LSTM       ] MSE=0.8934 MAE=0.7933 | OT MSE=0.8679 MAE=0.8206 | params=102,144 time=11.9s
+
+========== Exchange  pred_len=192  (seq_len=96) ==========
+  [Last-Value ] MSE=0.1671 MAE=0.2887 | OT MSE=0.1305 MAE=0.2714  ()
+  [HistMean   ] MSE=0.2354 MAE=0.3524 | OT MSE=0.1727 MAE=0.3199  ()
+  [LinearReg  ] MSE=0.1659 MAE=0.3002 | OT MSE=0.1674 MAE=0.3229  (closed-form, shared across vars)
+  [ARIMA      ] MSE= MAE= | OT MSE=0.1305 MAE=0.2701  (univariate OT, 100 windows, n_fail=0)
+  [DLinear    ] MSE=0.1496 MAE=0.2814 | OT MSE=0.1168 MAE=0.2661 | params=37,248 time=2.1s
+  [Linear     ] MSE=0.1741 MAE=0.311 | OT MSE=0.1664 MAE=0.3278 | params=18,624 time=0.9s
+  [NLinear    ] MSE=0.1759 MAE=0.2959 | OT MSE=0.1357 MAE=0.2755 | params=18,624 time=1.8s
+  [Transformer] MSE=1.5819 MAE=1.0038 | OT MSE=1.3475 MAE=1.0677 | params=86,664 time=82.0s
+  [LSTM       ] MSE=1.0293 MAE=0.8442 | OT MSE=1.0431 MAE=0.8689 | params=152,064 time=25.1s
+
+========== Exchange  pred_len=336  (seq_len=96) ==========
+  [Last-Value ] MSE=0.3057 MAE=0.3978 | OT MSE=0.2339 MAE=0.3659  ()
+  [HistMean   ] MSE=0.3831 MAE=0.4539 | OT MSE=0.2734 MAE=0.3971  ()
+  [LinearReg  ] MSE=0.3025 MAE=0.4121 | OT MSE=0.3598 MAE=0.4721  (closed-form, shared across vars)
+  [ARIMA      ] MSE= MAE= | OT MSE=0.2401 MAE=0.3722  (univariate OT, 100 windows, n_fail=0)
+  [DLinear    ] MSE=0.2907 MAE=0.4035 | OT MSE=0.3273 MAE=0.4482 | params=65,184 time=3.2s
+  [Linear     ] MSE=0.2746 MAE=0.3949 | OT MSE=0.2319 MAE=0.3901 | params=32,592 time=1.1s
+  [NLinear    ] MSE=0.3318 MAE=0.4155 | OT MSE=0.2562 MAE=0.3805 | params=32,592 time=1.8s
+  [Transformer] MSE=1.4763 MAE=0.9781 | OT MSE=1.4917 MAE=1.1564 | params=100,632 time=86.6s
+  [LSTM       ] MSE=1.5241 MAE=1.0239 | OT MSE=1.6779 MAE=1.1164 | params=226,944 time=19.6s
+
+========== Exchange  pred_len=720  (seq_len=96) ==========
+  [Last-Value ] MSE=0.8101 MAE=0.6764 | OT MSE=0.6757 MAE=0.6451  ()
+  [HistMean   ] MSE=0.9313 MAE=0.7356 | OT MSE=0.7365 MAE=0.6828  ()
+  [LinearReg  ] MSE=0.8298 MAE=0.6821 | OT MSE=1.3917 MAE=0.9604  (closed-form, shared across vars)
+  [ARIMA      ] MSE= MAE= | OT MSE=0.6744 MAE=0.6438  (univariate OT, 100 windows, n_fail=0)
+  [DLinear    ] MSE=0.6193 MAE=0.6001 | OT MSE=0.8264 MAE=0.716 | params=139,680 time=2.2s
+  [Linear     ] MSE=0.7805 MAE=0.659 | OT MSE=1.2541 MAE=0.8891 | params=69,840 time=1.8s
+  [NLinear    ] MSE=0.89 MAE=0.7109 | OT MSE=0.7744 MAE=0.6896 | params=69,840 time=1.4s
+  [Transformer] MSE=2.1737 MAE=1.2336 | OT MSE=1.9785 MAE=1.3397 | params=137,880 time=36.2s
+  [LSTM       ] MSE=2.7139 MAE=1.3797 | OT MSE=3.1422 MAE=1.7026 | params=426,624 time=22.9s
+
+全部完成，用时 781.9s
+CSV  -> results/main_results.csv
+JSON -> results/main_results.json

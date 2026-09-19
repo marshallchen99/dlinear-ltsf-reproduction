@@ -1,0 +1,382 @@
+{
+  "revin_invertibility": {
+    "max_reconstruction_err": 1.9073486328125e-06,
+    "ok": true
+  },
+  "lookback": [
+    {
+      "dataset": "ETTh1",
+      "model": "DLinear",
+      "pred_len": 96,
+      "seq_len": 24,
+      "MSE": 0.4323,
+      "MAE": 0.4261,
+      "n_params": 4800,
+      "train_time_sec": 2.7
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "DLinear",
+      "pred_len": 96,
+      "seq_len": 48,
+      "MSE": 0.4019,
+      "MAE": 0.4142,
+      "n_params": 9408,
+      "train_time_sec": 2.4
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "DLinear",
+      "pred_len": 96,
+      "seq_len": 96,
+      "MSE": 0.3846,
+      "MAE": 0.3962,
+      "n_params": 18624,
+      "train_time_sec": 3.9
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "DLinear",
+      "pred_len": 96,
+      "seq_len": 192,
+      "MSE": 0.3783,
+      "MAE": 0.3955,
+      "n_params": 37056,
+      "train_time_sec": 5.9
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "DLinear",
+      "pred_len": 96,
+      "seq_len": 336,
+      "MSE": 0.3727,
+      "MAE": 0.3945,
+      "n_params": 64704,
+      "train_time_sec": 7.1
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "DLinear",
+      "pred_len": 96,
+      "seq_len": 720,
+      "MSE": 0.3815,
+      "MAE": 0.4052,
+      "n_params": 138432,
+      "train_time_sec": 7.7
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "NLinear",
+      "pred_len": 96,
+      "seq_len": 24,
+      "MSE": 0.4416,
+      "MAE": 0.4238,
+      "n_params": 2400,
+      "train_time_sec": 3.2
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "NLinear",
+      "pred_len": 96,
+      "seq_len": 48,
+      "MSE": 0.3962,
+      "MAE": 0.3973,
+      "n_params": 4704,
+      "train_time_sec": 3.4
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "NLinear",
+      "pred_len": 96,
+      "seq_len": 96,
+      "MSE": 0.3897,
+      "MAE": 0.3971,
+      "n_params": 9312,
+      "train_time_sec": 2.9
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "NLinear",
+      "pred_len": 96,
+      "seq_len": 192,
+      "MSE": 0.3783,
+      "MAE": 0.393,
+      "n_params": 18528,
+      "train_time_sec": 4.0
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "NLinear",
+      "pred_len": 96,
+      "seq_len": 336,
+      "MSE": 0.3781,
+      "MAE": 0.3977,
+      "n_params": 32352,
+      "train_time_sec": 3.5
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "NLinear",
+      "pred_len": 96,
+      "seq_len": 720,
+      "MSE": 0.3819,
+      "MAE": 0.4037,
+      "n_params": 69216,
+      "train_time_sec": 4.6
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "Transformer",
+      "pred_len": 96,
+      "seq_len": 24,
+      "MSE": 0.6696,
+      "MAE": 0.6151,
+      "n_params": 70311,
+      "train_time_sec": 15.5
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "Transformer",
+      "pred_len": 96,
+      "seq_len": 48,
+      "MSE": 0.8363,
+      "MAE": 0.728,
+      "n_params": 72615,
+      "train_time_sec": 27.6
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "Transformer",
+      "pred_len": 96,
+      "seq_len": 96,
+      "MSE": 0.5301,
+      "MAE": 0.5174,
+      "n_params": 77223,
+      "train_time_sec": 52.1
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "Transformer",
+      "pred_len": 96,
+      "seq_len": 192,
+      "MSE": 0.5317,
+      "MAE": 0.5238,
+      "n_params": 86439,
+      "train_time_sec": 144.3
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "Transformer",
+      "pred_len": 96,
+      "seq_len": 336,
+      "MSE": 0.7341,
+      "MAE": 0.6514,
+      "n_params": 100263,
+      "train_time_sec": 452.2
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "Transformer",
+      "pred_len": 96,
+      "seq_len": 720,
+      "MSE": 1.0481,
+      "MAE": 0.848,
+      "n_params": 137127,
+      "train_time_sec": 1772.6
+    }
+  ],
+  "revin_compare": [
+    {
+      "dataset": "Exchange",
+      "model": "DLinear",
+      "seq_len": 96,
+      "pred_len": 96,
+      "MSE": 0.0772,
+      "MAE": 0.1965,
+      "MSE_OT": 0.0622,
+      "MAE_OT": 0.1908,
+      "n_params": 18624,
+      "train_time_sec": 1.8
+    },
+    {
+      "dataset": "Exchange",
+      "model": "DLinear-RevIN",
+      "seq_len": 96,
+      "pred_len": 96,
+      "MSE": 0.0825,
+      "MAE": 0.1982,
+      "MSE_OT": 0.0675,
+      "MAE_OT": 0.1953,
+      "n_params": 18640,
+      "train_time_sec": 2.6
+    },
+    {
+      "dataset": "Exchange",
+      "model": "DLinear",
+      "seq_len": 96,
+      "pred_len": 192,
+      "MSE": 0.1496,
+      "MAE": 0.2814,
+      "MSE_OT": 0.1168,
+      "MAE_OT": 0.2661,
+      "n_params": 37248,
+      "train_time_sec": 1.8
+    },
+    {
+      "dataset": "Exchange",
+      "model": "DLinear-RevIN",
+      "seq_len": 96,
+      "pred_len": 192,
+      "MSE": 0.1767,
+      "MAE": 0.2964,
+      "MSE_OT": 0.1357,
+      "MAE_OT": 0.276,
+      "n_params": 37264,
+      "train_time_sec": 3.4
+    },
+    {
+      "dataset": "Exchange",
+      "model": "DLinear",
+      "seq_len": 96,
+      "pred_len": 336,
+      "MSE": 0.2907,
+      "MAE": 0.4035,
+      "MSE_OT": 0.3273,
+      "MAE_OT": 0.4482,
+      "n_params": 65184,
+      "train_time_sec": 2.5
+    },
+    {
+      "dataset": "Exchange",
+      "model": "DLinear-RevIN",
+      "seq_len": 96,
+      "pred_len": 336,
+      "MSE": 0.3374,
+      "MAE": 0.4169,
+      "MSE_OT": 0.262,
+      "MAE_OT": 0.3874,
+      "n_params": 65200,
+      "train_time_sec": 2.0
+    },
+    {
+      "dataset": "Exchange",
+      "model": "DLinear",
+      "seq_len": 96,
+      "pred_len": 720,
+      "MSE": 0.6193,
+      "MAE": 0.6001,
+      "MSE_OT": 0.8264,
+      "MAE_OT": 0.716,
+      "n_params": 139680,
+      "train_time_sec": 1.6
+    },
+    {
+      "dataset": "Exchange",
+      "model": "DLinear-RevIN",
+      "seq_len": 96,
+      "pred_len": 720,
+      "MSE": 0.9342,
+      "MAE": 0.726,
+      "MSE_OT": 0.8403,
+      "MAE_OT": 0.7309,
+      "n_params": 139696,
+      "train_time_sec": 2.6
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "DLinear",
+      "seq_len": 96,
+      "pred_len": 96,
+      "MSE": 0.3846,
+      "MAE": 0.3962,
+      "MSE_OT": 0.082,
+      "MAE_OT": 0.2126,
+      "n_params": 18624,
+      "train_time_sec": 3.1
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "DLinear-RevIN",
+      "seq_len": 96,
+      "pred_len": 96,
+      "MSE": 0.3859,
+      "MAE": 0.3931,
+      "MSE_OT": 0.0568,
+      "MAE_OT": 0.181,
+      "n_params": 18638,
+      "train_time_sec": 5.2
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "DLinear",
+      "seq_len": 96,
+      "pred_len": 192,
+      "MSE": 0.4483,
+      "MAE": 0.4439,
+      "MSE_OT": 0.1697,
+      "MAE_OT": 0.3259,
+      "n_params": 37248,
+      "train_time_sec": 2.8
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "DLinear-RevIN",
+      "seq_len": 96,
+      "pred_len": 192,
+      "MSE": 0.4356,
+      "MAE": 0.4213,
+      "MSE_OT": 0.0758,
+      "MAE_OT": 0.211,
+      "n_params": 37262,
+      "train_time_sec": 5.6
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "DLinear",
+      "seq_len": 96,
+      "pred_len": 336,
+      "MSE": 0.4794,
+      "MAE": 0.4554,
+      "MSE_OT": 0.1813,
+      "MAE_OT": 0.3381,
+      "n_params": 65184,
+      "train_time_sec": 4.3
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "DLinear-RevIN",
+      "seq_len": 96,
+      "pred_len": 336,
+      "MSE": 0.4779,
+      "MAE": 0.4436,
+      "MSE_OT": 0.0911,
+      "MAE_OT": 0.2377,
+      "n_params": 65198,
+      "train_time_sec": 5.5
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "DLinear",
+      "seq_len": 96,
+      "pred_len": 720,
+      "MSE": 0.5424,
+      "MAE": 0.5309,
+      "MSE_OT": 0.4514,
+      "MAE_OT": 0.5914,
+      "n_params": 139680,
+      "train_time_sec": 3.1
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "DLinear-RevIN",
+      "seq_len": 96,
+      "pred_len": 720,
+      "MSE": 0.4771,
+      "MAE": 0.4657,
+      "MSE_OT": 0.0961,
+      "MAE_OT": 0.2443,
+      "n_params": 139694,
+      "train_time_sec": 8.4
+    }
+  ]
+}

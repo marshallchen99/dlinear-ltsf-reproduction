@@ -1,0 +1,111 @@
+{
+  "config": {
+    "seq_len": 96,
+    "pred_len": 96,
+    "channels": 7,
+    "batch": 8
+  },
+  "forward_shapes": {
+    "DLinear_individual=False": {
+      "out_shape": [
+        8,
+        96,
+        7
+      ],
+      "ok": true
+    },
+    "DLinear_individual=True": {
+      "out_shape": [
+        8,
+        96,
+        7
+      ],
+      "ok": true
+    },
+    "Linear_individual=False": {
+      "out_shape": [
+        8,
+        96,
+        7
+      ],
+      "ok": true
+    },
+    "Linear_individual=True": {
+      "out_shape": [
+        8,
+        96,
+        7
+      ],
+      "ok": true
+    },
+    "NLinear_individual=False": {
+      "out_shape": [
+        8,
+        96,
+        7
+      ],
+      "ok": true
+    },
+    "NLinear_individual=True": {
+      "out_shape": [
+        8,
+        96,
+        7
+      ],
+      "ok": true
+    }
+  },
+  "decomposition": {
+    "recon_max_err": 2.384185791015625e-07,
+    "shape_ok": true,
+    "linear_trend_mid_seasonal_mean": 0.0,
+    "ok": true
+  },
+  "param_counts": {
+    "DLinear": {
+      "shared": 18624,
+      "shared_expect": 18624,
+      "shared_ok": true,
+      "individual": 130368,
+      "individual_expect": 130368,
+      "individual_ok": true
+    },
+    "Linear": {
+      "shared": 9312,
+      "shared_expect": 9312,
+      "shared_ok": true,
+      "individual": 65184,
+      "individual_expect": 65184,
+      "individual_ok": true
+    },
+    "NLinear": {
+      "shared": 9312,
+      "shared_expect": 9312,
+      "shared_ok": true,
+      "individual": 65184,
+      "individual_expect": 65184,
+      "individual_ok": true
+    }
+  },
+  "overfit": {
+    "DLinear": {
+      "init_loss": 44.18359,
+      "final_loss": 0.10754,
+      "drop_ratio": 0.00243,
+      "ok": true
+    },
+    "Linear": {
+      "init_loss": 44.82222,
+      "final_loss": 0.14537,
+      "drop_ratio": 0.00324,
+      "ok": true
+    },
+    "NLinear": {
+      "init_loss": 10.52576,
+      "final_loss": 0.12826,
+      "drop_ratio": 0.01219,
+      "ok": true
+    }
+  },
+  "ALL_PASS": true
+}

@@ -1,0 +1,21 @@
+# datasets (download with scripts/download_data.py)
+data/
+# training artefacts
+checkpoints/
+*.pth
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+# logs (the three committed experiment logs are whitelisted)
+*.log
+!results/phase3_trial.log
+!results/phase3_backfill.log
+!results/phase4_run.log
+# vector copies written by the figure scripts
+figures/*.pdf
+# editors / OS
+.idea/
+.vscode/
+.DS_Store

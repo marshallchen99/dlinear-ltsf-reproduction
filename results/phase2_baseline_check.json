@@ -1,0 +1,79 @@
+{
+  "dataset": "ETTh1",
+  "config": {
+    "seq_len": 96,
+    "pred_len": 96
+  },
+  "statistical": {
+    "LastValue": {
+      "shape": [
+        2785,
+        96,
+        7
+      ],
+      "MSE": 1.2944,
+      "MAE": 0.7132,
+      "ok": true
+    },
+    "HistoricalMean": {
+      "shape": [
+        2785,
+        96,
+        7
+      ],
+      "MSE": 0.7008,
+      "MAE": 0.5581,
+      "ok": true
+    },
+    "LinearRegression": {
+      "shape": [
+        2785,
+        96,
+        7
+      ],
+      "MSE": 0.3827,
+      "MAE": 0.3942,
+      "fit_sec": 1.61,
+      "ok": true
+    },
+    "ARIMA_OT": {
+      "shape": [
+        20,
+        96,
+        1
+      ],
+      "MSE": 0.0836,
+      "MAE": 0.2303,
+      "n_windows": 20,
+      "n_fail": 0,
+      "sec": 2.27,
+      "note": "univariate on OT, 20 windows (sanity only)",
+      "ok": true
+    }
+  },
+  "neural": {
+    "Transformer": {
+      "out_shape": [
+        8,
+        96,
+        7
+      ],
+      "n_params": 77223,
+      "shape_ok": true,
+      "grad_ok": true,
+      "ok": true
+    },
+    "LSTM": {
+      "out_shape": [
+        8,
+        96,
+        7
+      ],
+      "n_params": 95648,
+      "shape_ok": true,
+      "grad_ok": true,
+      "ok": true
+    }
+  },
+  "ALL_PASS": true
+}

@@ -1,0 +1,80 @@
+{
+  "torch": "2.12.0+cpu",
+  "seq_len": 96,
+  "label_len": 48,
+  "pred_len": 96,
+  "datasets": {
+    "ETTh1": {
+      "n_train": 8449,
+      "n_val": 2785,
+      "n_test": 2785,
+      "C": 7,
+      "x_shape": [
+        225,
+        96,
+        7
+      ],
+      "y_shape": [
+        225,
+        144,
+        7
+      ],
+      "lastvalue_mse": 1.2944,
+      "lastvalue_mae": 0.7132
+    },
+    "ETTm1": {
+      "n_train": 34369,
+      "n_val": 11425,
+      "n_test": 11425,
+      "C": 7,
+      "x_shape": [
+        161,
+        96,
+        7
+      ],
+      "y_shape": [
+        161,
+        144,
+        7
+      ],
+      "lastvalue_mse": 1.2139,
+      "lastvalue_mae": 0.6648
+    },
+    "Weather": {
+      "n_train": 36696,
+      "n_val": 5175,
+      "n_test": 10444,
+      "C": 21,
+      "x_shape": [
+        204,
+        96,
+        21
+      ],
+      "y_shape": [
+        204,
+        144,
+        21
+      ],
+      "lastvalue_mse": 0.2591,
+      "lastvalue_mae": 0.2542
+    },
+    "Exchange": {
+      "n_train": 5120,
+      "n_val": 665,
+      "n_test": 1422,
+      "C": 8,
+      "x_shape": [
+        142,
+        96,
+        8
+      ],
+      "y_shape": [
+        142,
+        144,
+        8
+      ],
+      "lastvalue_mse": 0.0811,
+      "lastvalue_mae": 0.1964
+    }
+  }
+}

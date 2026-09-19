@@ -1,0 +1,43 @@
+[RevIN 可逆性自检] max_err=1.91e-06 ok=True
+
+===== 实验A 回看窗口敏感性  ETTh1  pred_len=96 =====
+  [DLinear      L= 24] MSE=0.4323 MAE=0.4261 params=4,800 t=2.7s
+  [DLinear      L= 48] MSE=0.4019 MAE=0.4142 params=9,408 t=2.4s
+  [DLinear      L= 96] MSE=0.3846 MAE=0.3962 params=18,624 t=3.9s
+  [DLinear      L=192] MSE=0.3783 MAE=0.3955 params=37,056 t=5.9s
+  [DLinear      L=336] MSE=0.3727 MAE=0.3945 params=64,704 t=7.1s
+  [DLinear      L=720] MSE=0.3815 MAE=0.4052 params=138,432 t=7.7s
+  [NLinear      L= 24] MSE=0.4416 MAE=0.4238 params=2,400 t=3.2s
+  [NLinear      L= 48] MSE=0.3962 MAE=0.3973 params=4,704 t=3.4s
+  [NLinear      L= 96] MSE=0.3897 MAE=0.3971 params=9,312 t=2.9s
+  [NLinear      L=192] MSE=0.3783 MAE=0.3930 params=18,528 t=4.0s
+  [NLinear      L=336] MSE=0.3781 MAE=0.3977 params=32,352 t=3.5s
+  [NLinear      L=720] MSE=0.3819 MAE=0.4037 params=69,216 t=4.6s
+  [Transformer  L= 24] MSE=0.6696 MAE=0.6151 params=70,311 t=15.5s
+  [Transformer  L= 48] MSE=0.8363 MAE=0.7280 params=72,615 t=27.6s
+  [Transformer  L= 96] MSE=0.5301 MAE=0.5174 params=77,223 t=52.1s
+  [Transformer  L=192] MSE=0.5317 MAE=0.5238 params=86,439 t=144.3s
+  [Transformer  L=336] MSE=0.7341 MAE=0.6514 params=100,263 t=452.2s
+  [Transformer  L=720] MSE=1.0481 MAE=0.8480 params=137,127 t=1772.6s
+
+===== 实验B DLinear vs DLinear+RevIN  Exchange  seq_len=96 =====
+  [DLinear       pl= 96] MSE=0.0772 MAE=0.1965 | OT MSE=0.0622
+  [DLinear-RevIN pl= 96] MSE=0.0825 MAE=0.1982 | OT MSE=0.0675
+  [DLinear       pl=192] MSE=0.1496 MAE=0.2814 | OT MSE=0.1168
+  [DLinear-RevIN pl=192] MSE=0.1767 MAE=0.2964 | OT MSE=0.1357
+  [DLinear       pl=336] MSE=0.2907 MAE=0.4035 | OT MSE=0.3273
+  [DLinear-RevIN pl=336] MSE=0.3374 MAE=0.4169 | OT MSE=0.2620
+  [DLinear       pl=720] MSE=0.6193 MAE=0.6001 | OT MSE=0.8264
+  [DLinear-RevIN pl=720] MSE=0.9342 MAE=0.7260 | OT MSE=0.8403
+
+===== 实验B DLinear vs DLinear+RevIN  ETTh1  seq_len=96 =====
+  [DLinear       pl= 96] MSE=0.3846 MAE=0.3962 | OT MSE=0.0820
+  [DLinear-RevIN pl= 96] MSE=0.3859 MAE=0.3931 | OT MSE=0.0568
+  [DLinear       pl=192] MSE=0.4483 MAE=0.4439 | OT MSE=0.1697
+  [DLinear-RevIN pl=192] MSE=0.4356 MAE=0.4213 | OT MSE=0.0758
+  [DLinear       pl=336] MSE=0.4794 MAE=0.4554 | OT MSE=0.1813
+  [DLinear-RevIN pl=336] MSE=0.4779 MAE=0.4436 | OT MSE=0.0911
+  [DLinear       pl=720] MSE=0.5424 MAE=0.5309 | OT MSE=0.4514
+  [DLinear-RevIN pl=720] MSE=0.4771 MAE=0.4657 | OT MSE=0.0961
+
+阶段4 实验完成，汇总写入 results/phase4_summary.json

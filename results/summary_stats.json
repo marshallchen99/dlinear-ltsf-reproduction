@@ -1,0 +1,52 @@
+{
+  "DLinear_vs_Transformer": {
+    "lin_wins": 13,
+    "total": 16,
+    "avg_deep/lin_MSE_ratio": 2.8
+  },
+  "Linear_vs_Transformer": {
+    "lin_wins": 14,
+    "total": 16,
+    "avg_deep/lin_MSE_ratio": 2.6
+  },
+  "NLinear_vs_Transformer": {
+    "lin_wins": 13,
+    "total": 16,
+    "avg_deep/lin_MSE_ratio": 2.55
+  },
+  "DLinear_vs_LSTM": {
+    "lin_wins": 16,
+    "total": 16,
+    "avg_deep/lin_MSE_ratio": 3.1
+  },
+  "Linear_vs_LSTM": {
+    "lin_wins": 16,
+    "total": 16,
+    "avg_deep/lin_MSE_ratio": 2.89
+  },
+  "NLinear_vs_LSTM": {
+    "lin_wins": 16,
+    "total": 16,
+    "avg_deep/lin_MSE_ratio": 2.84
+  },
+  "DLinear_mean_rank_MV_MSE": 2.38,
+  "DLinear_ranks_per_config": [
+    2,
+    4,
+    3,
+    4,
+    1,
+    2,
+    1,
+    1,
+    5,
+    3,
+    4,
+    3,
+    1,
+    1,
+    2,
+    1
+  ],
+  "n_configs": 16
+}
