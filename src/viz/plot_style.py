@@ -6,9 +6,8 @@ plot_style.py  —— 出版级绘图统一样式
   - 中文：宋体（SimSun）
   - 坐标轴/图例字号统一；300 dpi PNG + 矢量 PDF 双份导出。
 
-字体来源：Windows 字体目录（WSL 下挂载于 /mnt/c/Windows/Fonts/）。
-若在无该路径的机器上运行，会自动回退到 Liberation Serif / Noto Sans CJK，
-并打印提示——但本项目实测在当前机器上 Times New Roman 与 SimSun 均可用。
+字体来源：可通过环境变量 `FONT_DIR` 指定字体目录；若未设置或路径不存在，
+自动回退到系统自带的 Liberation Serif / DejaVu Serif 与 Noto Sans CJK。
 """
 
 import os
@@ -17,12 +16,16 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager as fm
 
-# ---- 字体文件路径（Windows 字体，WSL 可直接访问）----
-# Font directory is configurable via the FONT_DIR env var (e.g. /mnt/c/Windows/Fonts on WSL; falls back to matplotlib's font search if missing).
-_WIN = os.environ.get("FONT_DIR", "/mnt/c/Windows/Fonts")
-TIMES_PATH = os.path.join(_WIN, "times.ttf")
-TIMES_BD_PATH = os.path.join(_WIN, "timesbd.ttf")
-SIMSUN_PATH = os.path.join(_WIN, "simsun.ttc")
+# ---- 字体文件路径（可通过 FONT_DIR 指定；缺失时自动静默回退到系统衬线字体）----
+_FONT_DIR = os.environ.get("FONT_DIR", "")
+if not _FONT_DIR:
+    for _cand in ("/usr/share/fonts/truetype/msttcorefonts", "/Library/Fonts"):
+        if os.path.isdir(_cand):
+            _FONT_DIR = _cand
+            break
+TIMES_PATH = os.path.join(_FONT_DIR, "times.ttf") if _FONT_DIR else ""
+TIMES_BD_PATH = os.path.join(_FONT_DIR, "timesbd.ttf") if _FONT_DIR else ""
+SIMSUN_PATH = os.path.join(_FONT_DIR, "simsun.ttc") if _FONT_DIR else ""
 
 # ---- 统一字号 ----
 FS_TITLE = 13     # 标题

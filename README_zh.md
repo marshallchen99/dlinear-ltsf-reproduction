@@ -1,6 +1,12 @@
 # DLinear / LTSF-Linear 从零复现与扩展
 
-[English](README.md) | 中文
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square)](pyproject.toml)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.2%2B%20%28CPU%29-ee4c2c?style=flat-square)](requirements.txt)
+[![Benchmarks](https://img.shields.io/badge/Benchmark%20Runs-144%20Logged-0f6d5c?style=flat-square)](results/main_results.csv)
+[![Verification](https://img.shields.io/badge/Tests-10%20Unit%20%26%20Integrity%20Checks-2e7d32?style=flat-square)](#本仓库的复核运行)
+[![License: MIT](https://img.shields.io/badge/License-MIT-555555?style=flat-square)](LICENSE)
+
+[English](README.md) | 中文 · [英文方法与协议](docs/method_and_protocol.md) · [中文推导](docs/core_algorithm.md)
 
 用 PyTorch 从零重写论文 *Zeng et al., "Are Transformers Effective for Time Series Forecasting?", AAAI 2023*
 （[arXiv:2205.13504](https://arxiv.org/abs/2205.13504)）中的 **DLinear / NLinear / Linear**，在 4 个标准长时序预测数据集上与朴素、传统、深度基线公平对比，并完成两个扩展实验：**回看窗口敏感性分析**与 **DLinear + RevIN**。
@@ -91,33 +97,39 @@ DLinear 先用滑动平均（核 25，边界复制填充）把输入窗口分解
 
 背景：在 `OT` 列上，普通 DLinear 在 ETTh1/ETTm1 的所有步长上都不如朴素的 Last-Value/历史均值基线（例如 ETTh1-720：0.451 对 0.129/0.109，见 [`results/main_table_ot.md`](results/main_table_ot.md)）。RevIN 弥补了这一水平漂移差距：加入 RevIN 后，DLinear 在 ETTh1 所有步长上的 OT-MSE 都低于两个朴素基线（步长 720：0.0961 对 0.129/0.109），但仍略高于按设计会减去最后观测值的 NLinear（0.090）。RevIN 是**有条件**的改进：在 Exchange 上多变量 MSE 反而变差，一种可能的解释是逐实例归一化抹去了变量间的尺度信息。
 
+![扩展 B：DLinear 与 DLinear + RevIN 对比](figures/fig5_revin_comparison.png)
+
 ## 快速开始
 
 以下命令均需在仓库根目录执行（`data/ETTh1.csv` 等数据路径相对于仓库根目录）。
 
 ```bash
 pip install -r requirements.txt
+make verify                                      # 运行 10 项无副作用单测、144 行结果一致性审计与语法检查
+
+# 如需重新下载数据并跑完训练与绘图：
 python scripts/download_data.py --root ./data    # 从 HuggingFace pkr7098/time-series-forecasting-datasets 下载
 python src/smoke_test.py && python src/test_models.py && python src/test_baselines.py
 python src/exp/run_main.py --datasets ETTh1 ETTm1 Weather Exchange --pred_lens 96 192 336 720 --seq_len 96 --fresh
 python src/exp/make_table.py
 python src/exp/run_innovation.py --fresh && python src/exp/make_innovation_table.py
-python src/report/framework_diagram.py && python src/viz/make_figures.py
+python src/report/framework_diagram.py && python src/viz/make_figures.py && python src/viz/plot_revin.py
 ```
 
-绘图使用 Times New Roman 字体，字体目录由环境变量 `FONT_DIR` 指定，例如 WSL 下的 `/mnt/c/Windows/Fonts`（默认值）；找不到时会自动回退到其他衬线字体。图中文字均为英文；fig1 通过在 ETTh1 上重训 DLinear 与 Transformer（L=96、T=96、种子 2021）生成，图例中的 MSE（0.385 / 0.530）与 `results/main_results.csv` 中的已存结果一致。
+绘图字体目录可通过环境变量 `FONT_DIR` 指定，未设置或缺失时自动回退到系统衬线字体。图中文字均为英文；fig1 通过在 ETTh1 上重训 DLinear 与 Transformer（L=96、T=96、种子 2021）生成，图例中的 MSE（0.385 / 0.530）与 `results/main_results.csv` 中的已存结果一致。
 
 注意 `run_main.py` 默认向 `results/main_results.csv` 追加结果，传入 `--fresh` 才会从头开始。
 
-自检脚本和绘图脚本会改写 `results/phase*_*.json` 与 `figures/*.png`（并生成未跟踪的 `figures/*.pdf`），可用 `git checkout results figures` 恢复提交版本。
+自检脚本 `src/test_*.py` 与 `make_figures.py` 会改写 `results/phase*_*.json` 与 `figures/fig1-4.png`；日常验证请用无副作用的 `make verify`，或用 `git checkout results figures` 恢复提交版本。
 
 ## 本仓库的复核运行
 
-在 CPU 版 WSL（Python 3.13、torch 2.12 CPU）上重新运行（脚本控制台输出为中文），结果如下：
-- `smoke_test.py` 通过，数据划分与协议一致（如 ETTh1 训练/验证/测试窗口数为 8449/2785/2785）。
-- `test_models.py` 输出 `全部通过：True`（`results/phase1_model_check.json` 中 `ALL_PASS: true`）：形状检查全部通过，最大重构误差 2.38e-7，参数量与公式一致（DLinear 共享模式 18,624），合成数据过拟合测试中损失从 44.18 降至 0.108。
-- `test_baselines.py` 输出 `全部通过：True`（`results/phase2_baseline_check.json` 中 `ALL_PASS: true`）：Last-Value 1.2944、历史均值 0.7008、线性回归 0.3827，Transformer/LSTM 前向与反向传播正常。
-- 重训 DLinear（ETTh1，L=96，T=96，种子 2021）得到 **MSE 0.3846 / MAE 0.3962**，与 `results/main_results.csv` 中存档的数值完全一致。
+- **`make verify`（`tests/`，无副作用）：** **10 项全部通过**，覆盖全部 6 个已注册模型的前向形状（共享/独立模式）、`SeriesDecomp` 精确重构与线性趋势检验、`RevIN` 可逆性与常数序列稳定性、闭式参数量校验、合成信号收敛、MSE/MAE 精确性、144 行 CSV 与 `summary_stats.json` / `innovation_stats.json` 的全量复算一致性，以及所有 README/文档本地链接检查。
+- 完整数据与基线检查（此前在 CPU-only Python 3.13、torch 2.12 CPU 上跑完）：
+  - `smoke_test.py` 通过，数据划分与协议一致（如 ETTh1 训练/验证/测试窗口数为 8449/2785/2785）。
+  - `test_models.py` 输出 `全部通过：True`（`results/phase1_model_check.json` 中 `ALL_PASS: true`）：最大重构误差 2.38e-7，DLinear 共享模式参数量 18,624，合成数据过拟合测试中损失从 44.18 降至 0.108。
+  - `test_baselines.py` 输出 `全部通过：True`（`results/phase2_baseline_check.json` 中 `ALL_PASS: true`）：Last-Value 1.2944、历史均值 0.7008、线性回归 0.3827，Transformer/LSTM 前向与反向传播正常。
+  - 重训 DLinear（ETTh1，L=96，T=96，种子 2021）得到 **MSE 0.3846 / MAE 0.3962**，与 `results/main_results.csv` 中存档的数值完全一致。
 
 ## 仓库结构
 
@@ -127,14 +139,17 @@ src/
   models/          分解、DLinear、NLinear、Linear、RevIN、DLinear-RevIN、Transformer、LSTM、build_model 工厂
   baselines/       statistical.py：Last-Value、历史均值、线性回归、ARIMA
   exp/             trainer.py（统一训练循环）、run_main.py、run_innovation.py、make_*table.py
-  viz/             plot_style.py、make_figures.py
+  viz/             plot_style.py、make_figures.py、plot_revin.py
   report/          framework_diagram.py
   utils/           指标、早停、学习率调度、随机种子
   smoke_test.py、test_models.py、test_baselines.py
+tests/             无副作用单测 + 144 行结果一致性与链接完整性审计
 scripts/download_data.py
 results/           main_results.csv/json（144 行）、结果表（.md）、回看/RevIN CSV、自检 JSON、运行日志
-figures/           fig0-fig4（PNG，300 dpi）
-docs/core_algorithm.md   方法说明（中文）
+figures/           fig0-fig5（PNG，300 dpi）
+docs/              method_and_protocol.md（英文）、core_algorithm.md（中文）
+Makefile           一键运行 verify / test / verify-results / lint / plot-revin
+pyproject.toml     包元数据与测试配置
 ```
 
 ## 作者与致谢

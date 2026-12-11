@@ -1,6 +1,12 @@
 # DLinear / LTSF-Linear: From-Scratch Reproduction and Extensions
 
-English | [中文](README_zh.md)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square)](pyproject.toml)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.2%2B%20%28CPU%29-ee4c2c?style=flat-square)](requirements.txt)
+[![Benchmarks](https://img.shields.io/badge/Benchmark%20Runs-144%20Logged-0f6d5c?style=flat-square)](results/main_results.csv)
+[![Verification](https://img.shields.io/badge/Tests-10%20Unit%20%26%20Integrity%20Checks-2e7d32?style=flat-square)](#verification-re-run-for-this-repository)
+[![License: MIT](https://img.shields.io/badge/License-MIT-555555?style=flat-square)](LICENSE)
+
+English | [中文](README_zh.md) · [Highlights](#highlights) · [Method & Protocol](docs/method_and_protocol.md) · [Results](#results) · [Extensions](#extension-a-look-back-window-sensitivity-etth1-horizon-96-test-mse) · [Quick Start](#quick-start) · [Verification](#verification-re-run-for-this-repository)
 
 A clean PyTorch re-implementation of **DLinear / NLinear / Linear** from
 *Zeng et al., "Are Transformers Effective for Time Series Forecasting?", AAAI 2023*
@@ -32,7 +38,7 @@ two outputs are added. There are no non-linearities, no attention and no recurre
 **NLinear** subtracts the last observed value before its linear layer and adds it back afterwards. **Linear** is a single linear layer.
 All three support a shared mode (weights shared across channels) and an individual mode (one layer per channel).
 **DLinear-RevIN** wraps DLinear with reversible instance normalization (the invertibility self-check error is 1.9e-6).
-[`docs/core_algorithm.md`](docs/core_algorithm.md) gives the full derivation, in Chinese.
+See [`docs/method_and_protocol.md`](docs/method_and_protocol.md) for the English mathematical specification and protocol, and [`docs/core_algorithm.md`](docs/core_algorithm.md) for the detailed Chinese derivation.
 
 **Protocol** (follows Autoformer / LTSF-Linear):
 - ETT datasets use the fixed 12/4/4-month split. Weather and Exchange use a 7:1:2 split.
@@ -109,17 +115,23 @@ Context: on the `OT` column, plain DLinear is worse than the naive Last-Value/Hi
 RevIN is a **conditional** improvement, not a universal one. It helps a lot with level drift in the target series, especially on ETTh1.
 It is worse on the multivariate metric for Exchange. One possible explanation is that per-instance normalization removes cross-variable scale information.
 
+![Extension B: DLinear vs. DLinear + RevIN](figures/fig5_revin_comparison.png)
+*Comparison of plain DLinear and DLinear + RevIN across ETTh1 and Exchange-Rate from [`results/revin_compare.csv`](results/revin_compare.csv) ([`src/viz/plot_revin.py`](src/viz/plot_revin.py)). Green annotations mark MSE reductions (up to −78.7% on ETTh1-720 target `OT`); red annotations mark degradations.*
+
 ## Quick start
 
 Run all commands from the repository root (data paths such as `data/ETTh1.csv` are relative to it).
 
 ```bash
 pip install -r requirements.txt                  # Python 3.10+, CPU is enough
+make verify                                      # runs 10 unit + CSV/JSON integrity tests + syntax lint
+
+# Optional: download the 4 datasets and re-run full training & plotting
 python scripts/download_data.py --root ./data    # 4 CSVs from HF: pkr7098/time-series-forecasting-datasets
 
-python src/smoke_test.py        # data pipeline check
-python src/test_models.py       # DLinear/Linear/NLinear self-tests
-python src/test_baselines.py    # statistical + neural baseline self-tests
+python src/smoke_test.py                         # data pipeline check
+python src/test_models.py                        # DLinear/Linear/NLinear self-tests
+python src/test_baselines.py                     # statistical + neural baseline self-tests
 
 python src/exp/run_main.py --datasets ETTh1 ETTm1 Weather Exchange --pred_lens 96 192 336 720 --seq_len 96 --fresh
 python src/exp/make_table.py                     # -> results/main_table*.md, summary_stats.json
@@ -127,20 +139,21 @@ python src/exp/run_innovation.py --fresh         # look-back + RevIN experiments
 python src/exp/make_innovation_table.py
 python src/report/framework_diagram.py           # figures/fig0
 python src/viz/make_figures.py                   # figures/fig1-4 (fig1 retrains two models)
+python src/viz/plot_revin.py                     # figures/fig5
 ```
 
 Note that `run_main.py` appends to `results/main_results.csv`. Pass `--fresh` to start over.
-The self-tests and figure scripts rewrite `results/phase*_*.json` and `figures/*.png` (and write untracked `figures/*.pdf`); use `git checkout results figures` to restore the committed versions.
-The figures use Times New Roman and look for it in `FONT_DIR`, e.g. `/mnt/c/Windows/Fonts` on WSL (the default). If the font is missing, the scripts fall back to another serif font. All figure text is in English; fig1 is produced by retraining DLinear and the Transformer on ETTh1 (L=96, T=96, seed 2021), and its legend MSEs (0.385 / 0.530) match the stored rows in `results/main_results.csv`.
+The legacy self-tests (`src/test_*.py`) and `make_figures.py` rewrite `results/phase*_*.json` and `figures/fig1-4.png`; use `make verify` for side-effect-free validation, or `git checkout results figures` to restore committed artifacts.
+If a serif font directory is provided via `FONT_DIR`, the plotting scripts load Times New Roman from it and otherwise fall back automatically to system serif fonts. All figure text is in English; fig1 is produced by retraining DLinear and the Transformer on ETTh1 (L=96, T=96, seed 2021), and its legend MSEs (0.385 / 0.530) match the stored rows in `results/main_results.csv`.
 
 ## Verification (re-run for this repository)
 
-On a CPU-only WSL machine (Python 3.13, torch 2.12 CPU), after downloading the data. Script console output is in Chinese.
-
-- `smoke_test.py` passes. Split sizes match the protocol, e.g. ETTh1 has 8449/2785/2785 train/val/test windows.
-- `test_models.py` prints `全部通过：True` (`ALL_PASS: true` in `results/phase1_model_check.json`): every shape check passes, the max reconstruction error is 2.38e-7, the parameter counts match the formula (DLinear shared = 18,624), and on the synthetic overfit test the loss falls from 44.18 to 0.108.
-- `test_baselines.py` prints `全部通过：True` (`ALL_PASS: true` in `results/phase2_baseline_check.json`): Last-Value 1.2944, HistMean 0.7008, LinearReg 0.3827, and the Transformer/LSTM forward and backward passes work.
-- Retraining DLinear on ETTh1 (L=96, T=96, seed 2021) gives **MSE 0.3846 / MAE 0.3962**, the same as the stored row in `results/main_results.csv`.
+- **`make verify` (`tests/`, side-effect-free):** **10 passed** — verifies forward shapes for all 6 registered models (shared & individual modes), `SeriesDecomp` exact reconstruction & linear-trend invariance, `RevIN` invertibility & constant-input stability, closed-form parameter counts, synthetic convergence, exact MSE/MAE metrics, full 144-row CSV-to-JSON consistency against `results/summary_stats.json` and `results/innovation_stats.json`, and all local README/doc links.
+- **Full data-pipeline & baseline checks** (originally run on CPU-only Python 3.13, torch 2.12 CPU after downloading data):
+  - `smoke_test.py` passes; split sizes match the protocol (e.g., ETTh1 has 8449/2785/2785 train/val/test windows).
+  - `test_models.py` (`results/phase1_model_check.json`: `ALL_PASS: true`): max reconstruction error 2.38e-7, DLinear shared parameter count 18,624, synthetic overfit loss drops from 44.18 to 0.108.
+  - `test_baselines.py` (`results/phase2_baseline_check.json`: `ALL_PASS: true`): Last-Value 1.2944, HistMean 0.7008, LinearReg 0.3827, Transformer/LSTM forward & backward pass OK.
+  - Retraining DLinear on ETTh1 (L=96, T=96, seed 2021) gives **MSE 0.3846 / MAE 0.3962**, matching `results/main_results.csv`.
 
 ## Repository structure
 
@@ -150,14 +163,37 @@ src/
   models/          decomposition, dlinear, nlinear, linear, revin, dlinear_revin, transformer, lstm, build_model factory
   baselines/       statistical.py: Last-Value, Historical Mean, Linear Regression, ARIMA
   exp/             trainer.py (shared training loop), run_main.py, run_innovation.py, make_*table.py
-  viz/             plot_style.py, make_figures.py
+  viz/             plot_style.py, make_figures.py, plot_revin.py
   report/          framework_diagram.py
   utils/           metrics, early stopping, LR schedule, seeding
   smoke_test.py, test_models.py, test_baselines.py
+tests/             side-effect-free unit tests + 144-row CSV/JSON & link integrity audit
 scripts/download_data.py
 results/           main_results.csv/json (144 rows), tables (.md), lookback/RevIN CSVs, self-test JSONs, run logs
-figures/           fig0-fig4 (PNG, 300 dpi)
-docs/core_algorithm.md   method write-up (Chinese)
+figures/           fig0-fig5 (PNG, 300 dpi)
+docs/              method_and_protocol.md (English), core_algorithm.md (Chinese)
+Makefile           one-command verify / test / verify-results / lint / plot-revin targets
+pyproject.toml     package metadata and test configuration
+```
+
+## Citation
+
+If you reference the original methods reproduced here, please cite:
+
+```bibtex
+@inproceedings{zeng2023transformers,
+  title     = {Are Transformers Effective for Time Series Forecasting?},
+  author    = {Zeng, Ailing and Chen, Muxi and Zhang, Lei and Xu, Qiang},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence (AAAI)},
+  year      = {2023}
+}
+
+@inproceedings{kim2022revin,
+  title     = {Reversible Instance Normalization for Accurate Time-Series Forecasting against Distribution Shift},
+  author    = {Kim, Taesung and Kim, Jinhee and Tae, Yunwon and Park, Cheonbok and Choi, Jang-Ho and Choo, Jaegul},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2022}
+}
 ```
 
 ## Authorship and acknowledgements
