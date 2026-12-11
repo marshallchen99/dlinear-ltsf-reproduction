@@ -2,8 +2,8 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square)](pyproject.toml)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.2%2B%20%28CPU%29-ee4c2c?style=flat-square)](requirements.txt)
-[![Benchmarks](https://img.shields.io/badge/Benchmark%20Runs-144%20Logged-0f6d5c?style=flat-square)](results/main_results.csv)
-[![Verification](https://img.shields.io/badge/Tests-10%20Unit%20%26%20Integrity%20Checks-2e7d32?style=flat-square)](#本仓库的复核运行)
+[![Benchmarks](https://img.shields.io/badge/Benchmark%20Runs-144%20Main%20%2B%2024%20Ablation-0f6d5c?style=flat-square)](results/main_results.csv)
+[![Verification](https://img.shields.io/badge/Tests-11%20Unit%20%26%20Integrity%20Checks-2e7d32?style=flat-square)](#本仓库的复核运行)
 [![License: MIT](https://img.shields.io/badge/License-MIT-555555?style=flat-square)](LICENSE)
 
 [English](README.md) | 中文 · [英文方法与协议](docs/method_and_protocol.md) · [中文推导](docs/core_algorithm.md)
@@ -99,6 +99,18 @@ DLinear 先用滑动平均（核 25，边界复制填充）把输入窗口分解
 
 ![扩展 B：DLinear 与 DLinear + RevIN 对比](figures/fig5_revin_comparison.png)
 
+### 扩展 C：学习到的时间权重可视化与共享/独立通道消融
+
+由于 DLinear 不含任何非线性，可以直接可视化 ETTh1（`L=96 → T=96`）上学到的 `96 × 96` 季节权重矩阵 `W_s`（呈现清晰的 24 小时周期对角条纹）与趋势权重矩阵 `W_t`（权重集中在最近历史步）。
+
+在 ETTh1、Weather、Exchange 三个数据集的 12 组配置上对比共享权重（`individual=False`）与逐通道独立权重（`individual=True`）（`results/ablation_individual.csv`、`results/ablation_stats.json`）：
+
+- **Weather（21 异质气象变量）：** 独立通道 **4/4 全胜**（平均 MSE 降 **11.5%**，如 `T=96` 从 `0.1986` 降至 **`0.1614`**），在原来共享权重输给 Transformer 的 96/192/336 三个步长上全部反超 Transformer（`0.174 / 0.226 / 0.283`）。
+- **ETTh1（7 变量）：** 独立通道 **3/4 胜出**（平均 MSE 降 **2.6%**，`T=720` 的 `OT` 列 MSE 从 `0.4514` 降至 `0.1620`）。
+- **Exchange（8 汇率变量，小样本）：** **2/4 持平偏弱**（平均 **+1.5%**），短步长过拟合（`T=96: 0.0772 → 0.0922`），长步长略有收益（`T=336/720`），体现了清晰的偏差-方差权衡。
+
+![学习到的权重矩阵与共享/独立消融](figures/fig6_weights_and_individual.png)
+
 ## 快速开始
 
 以下命令均需在仓库根目录执行（`data/ETTh1.csv` 等数据路径相对于仓库根目录）。
@@ -124,7 +136,7 @@ python src/report/framework_diagram.py && python src/viz/make_figures.py && pyth
 
 ## 本仓库的复核运行
 
-- **`make verify`（`tests/`，无副作用）：** **10 项全部通过**，覆盖全部 6 个已注册模型的前向形状（共享/独立模式）、`SeriesDecomp` 精确重构与线性趋势检验、`RevIN` 可逆性与常数序列稳定性、闭式参数量校验、合成信号收敛、MSE/MAE 精确性、144 行 CSV 与 `summary_stats.json` / `innovation_stats.json` 的全量复算一致性，以及所有 README/文档本地链接检查。
+- **`make verify`（`tests/`，无副作用）：** **11 项全部通过**，覆盖全部 6 个已注册模型的前向形状（共享/独立模式）、`SeriesDecomp` 精确重构与线性趋势检验、`RevIN` 可逆性与常数序列稳定性、闭式参数量校验、合成信号收敛、MSE/MAE 精确性、144 行主实验与 24 行共享/独立消融 CSV/JSON 及保存权重文件的一致性复算，以及所有 README/文档本地链接检查。
 - 完整数据与基线检查（此前在 CPU-only Python 3.13、torch 2.12 CPU 上跑完）：
   - `smoke_test.py` 通过，数据划分与协议一致（如 ETTh1 训练/验证/测试窗口数为 8449/2785/2785）。
   - `test_models.py` 输出 `全部通过：True`（`results/phase1_model_check.json` 中 `ALL_PASS: true`）：最大重构误差 2.38e-7，DLinear 共享模式参数量 18,624，合成数据过拟合测试中损失从 44.18 降至 0.108。

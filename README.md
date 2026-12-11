@@ -2,8 +2,8 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square)](pyproject.toml)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.2%2B%20%28CPU%29-ee4c2c?style=flat-square)](requirements.txt)
-[![Benchmarks](https://img.shields.io/badge/Benchmark%20Runs-144%20Logged-0f6d5c?style=flat-square)](results/main_results.csv)
-[![Verification](https://img.shields.io/badge/Tests-10%20Unit%20%26%20Integrity%20Checks-2e7d32?style=flat-square)](#verification-re-run-for-this-repository)
+[![Benchmarks](https://img.shields.io/badge/Benchmark%20Runs-144%20Main%20%2B%2024%20Ablation-0f6d5c?style=flat-square)](results/main_results.csv)
+[![Verification](https://img.shields.io/badge/Tests-11%20Unit%20%26%20Integrity%20Checks-2e7d32?style=flat-square)](#verification-re-run-for-this-repository)
 [![License: MIT](https://img.shields.io/badge/License-MIT-555555?style=flat-square)](LICENSE)
 
 English | [中文](README_zh.md) · [Highlights](#highlights) · [Method & Protocol](docs/method_and_protocol.md) · [Results](#results) · [Extensions](#extension-a-look-back-window-sensitivity-etth1-horizon-96-test-mse) · [Quick Start](#quick-start) · [Verification](#verification-re-run-for-this-repository)
@@ -118,6 +118,23 @@ It is worse on the multivariate metric for Exchange. One possible explanation is
 ![Extension B: DLinear vs. DLinear + RevIN](figures/fig5_revin_comparison.png)
 *Comparison of plain DLinear and DLinear + RevIN across ETTh1 and Exchange-Rate from [`results/revin_compare.csv`](results/revin_compare.csv) ([`src/viz/plot_revin.py`](src/viz/plot_revin.py)). Green annotations mark MSE reductions (up to −78.7% on ETTh1-720 target `OT`); red annotations mark degradations.*
 
+### Extension C: Learned Temporal Weights & Shared vs. Individual Ablation
+
+Because DLinear has no nonlinearities, its learned `96 × 96` temporal projection matrices (`W_seasonal`, `W_trend`) can be inspected directly. On hourly **ETTh1** (`L=96 → T=96`), `W_seasonal` exhibits sharp 24-hour diagonal periodicity stripes, while `W_trend` concentrates positive weights on the most recent look-back steps.
+
+Comparing **shared** (`individual=False`) vs. **per-channel** (`individual=True`) DLinear across 12 configurations (`results/ablation_individual.csv`, `results/ablation_stats.json`):
+
+| Dataset | Horizon | Shared DLinear | Individual DLinear | Delta | Transformer (ref) |
+|---|---|---|---|---|---|
+| ETTh1 (7 vars) | 96 / 192 / 336 / 720 | 0.3846 / 0.4483 / 0.4794 / 0.5424 | **0.3821** / **0.4366** / 0.4851 / **0.4978** | avg **−2.6%** (3/4 wins) | 0.530 / 0.771 / 0.836 / 1.060 |
+| Weather (21 vars) | 96 / 192 / 336 / 720 | 0.1986 / 0.2359 / 0.2875 / 0.3533 | **0.1614** / **0.2044** / **0.2587** / **0.3402** | avg **−11.5%** (4/4 wins) | 0.174 / 0.226 / 0.283 / 0.374 |
+| Exchange (8 vars) | 96 / 192 / 336 / 720 | **0.0772** / **0.1496** / 0.2907 / 0.6193 | 0.0922 / 0.1585 / **0.2469** / **0.5932** | avg **+1.5%** (2/4 wins) | 0.613 / 1.582 / 1.476 / 2.174 |
+
+Notably, on **Weather** (21 heterogeneous channels—the only dataset where shared DLinear trailed the Transformer at horizons 96–336), switching to `individual=True` improves MSE across all 4 horizons and **beats the Transformer at every horizon** (`0.1614` vs. `0.174` at `T=96`). On the smaller **Exchange-Rate** dataset, per-channel weights overfit short horizons (`+19.4%` at `T=96`) while helping longer ones—highlighting a concrete bias-variance trade-off.
+
+![Learned DLinear weights and Shared vs. Individual ablation](figures/fig6_weights_and_individual.png)
+*Top: learned `W_seasonal` (24-hour periodic diagonals) and `W_trend` (recency weighting) on ETTh1 (`results/etth1_dlinear_weights.npz`). Bottom: Shared vs. Individual multivariate test MSE across ETTh1, Weather, and Exchange ([`src/viz/plot_ablations.py`](src/viz/plot_ablations.py)).*
+
 ## Quick start
 
 Run all commands from the repository root (data paths such as `data/ETTh1.csv` are relative to it).
@@ -137,9 +154,11 @@ python src/exp/run_main.py --datasets ETTh1 ETTm1 Weather Exchange --pred_lens 9
 python src/exp/make_table.py                     # -> results/main_table*.md, summary_stats.json
 python src/exp/run_innovation.py --fresh         # look-back + RevIN experiments
 python src/exp/make_innovation_table.py
+python src/exp/run_ablations.py                  # Shared vs. Individual ablation + ETTh1 weights
 python src/report/framework_diagram.py           # figures/fig0
 python src/viz/make_figures.py                   # figures/fig1-4 (fig1 retrains two models)
 python src/viz/plot_revin.py                     # figures/fig5
+python src/viz/plot_ablations.py                 # figures/fig6
 ```
 
 Note that `run_main.py` appends to `results/main_results.csv`. Pass `--fresh` to start over.
@@ -148,7 +167,7 @@ If a serif font directory is provided via `FONT_DIR`, the plotting scripts load 
 
 ## Verification (re-run for this repository)
 
-- **`make verify` (`tests/`, side-effect-free):** **10 passed** — verifies forward shapes for all 6 registered models (shared & individual modes), `SeriesDecomp` exact reconstruction & linear-trend invariance, `RevIN` invertibility & constant-input stability, closed-form parameter counts, synthetic convergence, exact MSE/MAE metrics, full 144-row CSV-to-JSON consistency against `results/summary_stats.json` and `results/innovation_stats.json`, and all local README/doc links.
+- **`make verify` (`tests/`, side-effect-free):** **11 passed** — verifies forward shapes for all 6 registered models (shared & individual modes), `SeriesDecomp` exact reconstruction & linear-trend invariance, `RevIN` invertibility & constant-input stability, closed-form parameter counts, synthetic convergence, exact MSE/MAE metrics, full 144-row CSV-to-JSON consistency against `results/summary_stats.json` and `results/innovation_stats.json`, 24-row Shared vs. Individual ablation & saved weight artifact consistency against `results/ablation_stats.json`, and all local README/doc links.
 - **Full data-pipeline & baseline checks** (originally run on CPU-only Python 3.13, torch 2.12 CPU after downloading data):
   - `smoke_test.py` passes; split sizes match the protocol (e.g., ETTh1 has 8449/2785/2785 train/val/test windows).
   - `test_models.py` (`results/phase1_model_check.json`: `ALL_PASS: true`): max reconstruction error 2.38e-7, DLinear shared parameter count 18,624, synthetic overfit loss drops from 44.18 to 0.108.
@@ -162,15 +181,15 @@ src/
   data_provider/   data_loader.py (splits, sliding windows, z-score), timefeatures.py
   models/          decomposition, dlinear, nlinear, linear, revin, dlinear_revin, transformer, lstm, build_model factory
   baselines/       statistical.py: Last-Value, Historical Mean, Linear Regression, ARIMA
-  exp/             trainer.py (shared training loop), run_main.py, run_innovation.py, make_*table.py
-  viz/             plot_style.py, make_figures.py, plot_revin.py
+  exp/             trainer.py (shared training loop), run_main.py, run_innovation.py, run_ablations.py, make_*table.py
+  viz/             plot_style.py, make_figures.py, plot_revin.py, plot_ablations.py
   report/          framework_diagram.py
   utils/           metrics, early stopping, LR schedule, seeding
   smoke_test.py, test_models.py, test_baselines.py
-tests/             side-effect-free unit tests + 144-row CSV/JSON & link integrity audit
+tests/             side-effect-free unit tests + 144-row main & 24-row ablation CSV/JSON integrity audit
 scripts/download_data.py
-results/           main_results.csv/json (144 rows), tables (.md), lookback/RevIN CSVs, self-test JSONs, run logs
-figures/           fig0-fig5 (PNG, 300 dpi)
+results/           main_results.csv/json (144 rows), ablation_individual.csv (24 rows), etth1_dlinear_weights.npz, tables, logs
+figures/           fig0-fig6 (PNG, 300 dpi)
 docs/              method_and_protocol.md (English), core_algorithm.md (Chinese)
 Makefile           one-command verify / test / verify-results / lint / plot-revin targets
 pyproject.toml     package metadata and test configuration

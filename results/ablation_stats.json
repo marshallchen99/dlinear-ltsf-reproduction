@@ -1,0 +1,23 @@
+{
+  "individual_vs_shared": {
+    "total_individual_wins": 9,
+    "total_configs": 12,
+    "by_dataset": {
+      "ETTh1": {
+        "individual_wins": 3,
+        "total": 4,
+        "avg_delta_pct": -2.57
+      },
+      "Weather": {
+        "individual_wins": 4,
+        "total": 4,
+        "avg_delta_pct": -11.45
+      },
+      "Exchange": {
+        "individual_wins": 2,
+        "total": 4,
+        "avg_delta_pct": 1.52
+      }
+    }
+  }
+}

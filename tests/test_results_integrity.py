@@ -93,6 +93,32 @@ class TestCommittedResultsIntegrity(unittest.TestCase):
         self.assertEqual(mv_wins, 3)
         self.assertEqual(ot_wins, 5)
 
+    def test_ablation_individual_and_weights_artifact(self):
+        with (RESULTS / "ablation_individual.csv").open("r", encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual(len(rows), 24)
+        by_key = {(r["dataset"], int(r["pred_len"]), r["individual"].strip().lower() == "true"): float(r["MSE"]) for r in rows}
+        stats = json.loads((RESULTS / "ablation_stats.json").read_text(encoding="utf-8"))["individual_vs_shared"]
+
+        # Verify shared runs reproduce main_results.csv exactly
+        with (RESULTS / "main_results.csv").open("r", encoding="utf-8", newline="") as f:
+            main_dl = {(r["dataset"], int(r["pred_len"])): float(r["MSE"])
+                       for r in csv.DictReader(f) if r["model"] == "DLinear"}
+        total_wins = 0
+        for ds in ("ETTh1", "Weather", "Exchange"):
+            ds_wins = 0
+            for h in (96, 192, 336, 720):
+                self.assertAlmostEqual(by_key[(ds, h, False)], main_dl[(ds, h)], places=4)
+                if by_key[(ds, h, True)] < by_key[(ds, h, False)]:
+                    ds_wins += 1
+                    total_wins += 1
+            self.assertEqual(ds_wins, stats["by_dataset"][ds]["individual_wins"])
+        self.assertEqual(total_wins, stats["total_individual_wins"])
+
+        # Verify saved ETTh1 weights file exists and is non-empty
+        w_path = RESULTS / "etth1_dlinear_weights.npz"
+        self.assertTrue(w_path.is_file() and w_path.stat().st_size > 10_000)
+
     def test_all_readme_and_doc_local_links_resolve(self):
         md_link = re.compile(r"!?\[[^\]]*\]\(([^)#]+)(?:#[^)]+)?\)")
         img_src = re.compile(r'src="([^"]+)"')

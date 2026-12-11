@@ -103,12 +103,12 @@ def _predict(model, loader, pred_len, device="cpu"):
 
 def train_eval_neural(model_name, dataset, seq_len, pred_len, label_len=48,
                       hp=None, seed=2021, device="cpu", ckpt_dir="checkpoints",
-                      verbose=False):
+                      verbose=False, struct_override=None, return_model=False):
     """训练并评测一个神经模型，返回结果字典（含双指标、参数量、训练时间）。"""
     import os
     set_seed(seed)
     hp = {**DEFAULT_HP[model_name], **(hp or {})}
-    struct = MODEL_STRUCT.get(model_name, {})
+    struct = {**MODEL_STRUCT.get(model_name, {}), **(struct_override or {})}
 
     sets, loaders = _make_loaders(dataset, seq_len, label_len, pred_len, hp["batch"])
     channels = sets["train"].data_x.shape[1]
@@ -118,7 +118,9 @@ def train_eval_neural(model_name, dataset, seq_len, pred_len, label_len=48,
     optimizer = torch.optim.Adam(model.parameters(), lr=hp["lr"])
 
     os.makedirs(ckpt_dir, exist_ok=True)
-    ckpt = os.path.join(ckpt_dir, f"{model_name}_{dataset}_{seq_len}_{pred_len}.pth")
+    tag = "_".join(f"{k}{v}" for k, v in sorted((struct_override or {}).items()))
+    suffix = f"_{tag}_s{seed}" if tag or seed != 2021 else ""
+    ckpt = os.path.join(ckpt_dir, f"{model_name}_{dataset}_{seq_len}_{pred_len}{suffix}.pth")
     stopper = EarlyStopping(patience=hp["patience"], verbose=verbose)
 
     t0 = time.time()
@@ -137,14 +139,14 @@ def train_eval_neural(model_name, dataset, seq_len, pred_len, label_len=48,
     train_time = time.time() - t0
 
     # 载入最优权重做测试
-    model.load_state_dict(torch.load(ckpt))
+    model.load_state_dict(torch.load(ckpt, weights_only=True))
     preds, trues = _predict(model, loaders["test"], pred_len, device)
 
     # 双指标：全变量 + 仅目标列 OT（约定 OT 为最后一列）
     mse, mae = MSE(preds, trues), MAE(preds, trues)
     mse_ot, mae_ot = MSE(preds[..., -1:], trues[..., -1:]), MAE(preds[..., -1:], trues[..., -1:])
 
-    return {
+    res = {
         "model": model_name, "dataset": dataset, "seq_len": seq_len, "pred_len": pred_len,
         "MSE": round(float(mse), 4), "MAE": round(float(mae), 4),
         "MSE_OT": round(float(mse_ot), 4), "MAE_OT": round(float(mae_ot), 4),
@@ -152,3 +154,6 @@ def train_eval_neural(model_name, dataset, seq_len, pred_len, label_len=48,
         "n_test": int(preds.shape[0]), "channels": int(channels),
         "epochs_run": epoch, "kind": "neural",
     }
+    if return_model:
+        return res, model
+    return res
