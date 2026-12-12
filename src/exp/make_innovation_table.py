@@ -64,11 +64,9 @@ def lookback_table():
                     "MSE@24": vals[24], "MSE@336": vals[336], "MSE@720": vals[720],
                     "improve%_24to336": improve_24_to_336}
     lines.append("**关键现象**：")
-    lines.append(f"- DLinear 随回看窗口加长持续受益，L=24→336 时 MSE 下降 "
-                 f"{stats['DLinear']['improve%_24to336']}%（最优在 L={stats['DLinear']['best_seq_len']}）；")
-    lines.append(f"- NLinear 同样受益（最优在 L={stats['NLinear']['best_seq_len']}）；")
-    lines.append(f"- Transformer 则非单调、整体高得多，加长窗口不仅未改善反而在 L=720 恶化到 "
-                 f"{stats['Transformer']['MSE@720']:.4f}，印证论文“Transformer 难以利用更长历史”的结论。")
+    for m, values in stats.items():
+        lines.append(f"- {m}：测试 MSE 最低的窗口为 L={values['best_seq_len']} "
+                     f"（{values['best_MSE']:.4f}），L=720 时为 {values['MSE@720']:.4f}。")
     lines.append("")
     return "\n".join(lines), stats
 
@@ -113,14 +111,8 @@ def revin_table():
     # 汇总：RevIN 在 OT 上的胜率
     ot_wins = sum(1 for v in stats.values() if v["OT_RevIN_better"])
     mv_wins = sum(1 for v in stats.values() if v["MV_RevIN_better"])
-    lines.append("**关键现象（如实报告，非一边倒）**：")
-    lines.append(f"- 仅看目标列 OT：RevIN 在 {ot_wins}/8 个配置上更优，"
-                 f"在 ETTh1 上提升尤其显著（如 pl=720 的 OT-MSE 由 0.4514 降到 0.0961）；")
-    lines.append(f"- 多变量整体 MSE：RevIN 仅在 {mv_wins}/8 个配置上更优，"
-                 f"在弱周期、强漂移的 Exchange 上多变量指标反而变差——"
-                 f"说明实例归一化对“被预测变量本身的水平漂移”帮助大，但对多变量联合预测可能损失跨变量的尺度信息。")
-    lines.append("- 结论：RevIN 是一个**有条件的改进**——在关注单目标、长程、强漂移场景下收益明显，"
-                 "并非在所有设置下都优于原版 DLinear。")
+    lines.append(f"加入 RevIN 后，目标列 OT 的 MSE 在 {ot_wins}/{len(stats)} 个配置下降，"
+                 f"多变量整体 MSE 在 {mv_wins}/{len(stats)} 个配置下降。")
     lines.append("")
     return "\n".join(lines), stats
 

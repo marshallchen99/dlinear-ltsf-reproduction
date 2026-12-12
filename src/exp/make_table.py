@@ -3,7 +3,7 @@ make_table.py  —— 阶段 3 主结果整理
 ====================================
 读取 results/main_results.csv，整理成：
   1) results/main_table.md   ：报告用的多变量 MSE/MAE 对比表（按数据集分块，模型为列）
-  2) results/main_table_ot.md：仅目标列 OT 的对比表（含 ARIMA，单变量公平对照）
+  2) results/main_table_ot.md：仅目标列 OT 的对比表（ARIMA 子采样，仅供参考）
   3) results/summary_stats.json：DLinear 相对 Transformer/LSTM 的胜率等关键统计
 
 不重新跑实验，只读取已落盘的真实结果。
@@ -34,6 +34,25 @@ def load():
     return rows
 
 
+def export_json(rows):
+    """Mirror the entire CSV, including earlier batches and optional neural epoch counts."""
+    records = []
+    for row in rows:
+        record = dict(row)
+        for key in ("seq_len", "pred_len", "n_params", "n_test", "channels"):
+            if row[key]:
+                record[key] = int(row[key])
+        for key in ("MSE", "MAE", "MSE_OT", "MAE_OT", "train_time_sec"):
+            if row[key]:
+                record[key] = float(row[key])
+        if row["note"].startswith("epochs_run="):
+            record["epochs_run"] = int(row["note"].split("=")[1])
+        records.append(record)
+    with open(os.path.join(RESULT_DIR, "main_results.json"), "w", encoding="utf-8") as f:
+        json.dump(records, f, ensure_ascii=False, indent=2, allow_nan=False)
+        f.write("\n")
+
+
 def _get(rows, dataset, model, pred_len, field):
     for r in rows:
         if r["dataset"] == dataset and r["model"] == model and int(r["pred_len"]) == pred_len:
@@ -42,18 +61,18 @@ def _get(rows, dataset, model, pred_len, field):
     return None
 
 
-def _bold_min(values):
+def _bold_min(values, models):
     """返回每个数值的字符串，最小值加粗（Markdown），None 显示为 '-'。"""
-    nums = [v for v in values if v is not None]
+    nums = [v for v, m in zip(values, models) if v is not None and m != "ARIMA"]
     best = min(nums) if nums else None
     out = []
-    for v in values:
+    for v, m in zip(values, models):
         if v is None:
             out.append("-")
-        elif best is not None and abs(v - best) < 1e-9:
-            out.append(f"**{v:.3f}**")
+        elif m != "ARIMA" and best is not None and abs(v - best) < 1e-9:
+            out.append(f"**{v:.4f}**")
         else:
-            out.append(f"{v:.3f}")
+            out.append(f"{v:.4f}")
     return out
 
 
@@ -70,8 +89,8 @@ def build_table(rows, models, metric_pair, title, note):
         for pl in PRED_LENS:
             mse_vals = [_get(rows, ds, m, pl, metric_pair[0]) for m in models]
             mae_vals = [_get(rows, ds, m, pl, metric_pair[1]) for m in models]
-            mse_cells = _bold_min(mse_vals)
-            mae_cells = _bold_min(mae_vals)
+            mse_cells = _bold_min(mse_vals, models)
+            mae_cells = _bold_min(mae_vals, models)
             lines.append(f"| {pl} | MSE | " + " | ".join(mse_cells) + " |")
             lines.append(f"| {pl} | MAE | " + " | ".join(mae_cells) + " |")
         lines.append("")
@@ -115,13 +134,18 @@ def win_stats(rows):
 
 def main():
     rows = load()
+    expected = {(ds, pl, m) for ds in DATASETS for pl in PRED_LENS for m in OT_MODELS}
+    keys = {(r["dataset"], int(r["pred_len"]), r["model"]) for r in rows}
+    if keys != expected or len(rows) != len(keys) or any(r["seq_len"] != "96" for r in rows):
+        raise ValueError("Expected one complete L=96 benchmark grid before generating tables")
+    export_json(rows)
 
-    mv_note = ("多变量预测（对全部变量求 MSE/MAE，标准化空间）。每行最优值加粗。"
-               "ARIMA 为单变量模型，不在此表，见 OT 表。")
-    ot_note = ("仅目标列 OT 的 MSE/MAE（标准化空间），用于与单变量 ARIMA 做公平对照。每行最优值加粗。")
+    mv_note = "Normalized MSE and MAE across all variables. Bold marks the lowest error in each row."
+    ot_note = ("Normalized errors for the OT column. Bold compares methods evaluated on all test windows. "
+               "ARIMA uses a subset of windows (see `n_test` in the CSV) and is excluded from the ranking.")
 
-    mv = build_table(rows, MV_MODELS, ("MSE", "MAE"), "主结果（多变量）", mv_note)
-    ot = build_table(rows, OT_MODELS, ("MSE_OT", "MAE_OT"), "主结果（仅目标列 OT）", ot_note)
+    mv = build_table(rows, MV_MODELS, ("MSE", "MAE"), "Multivariate results", mv_note)
+    ot = build_table(rows, OT_MODELS, ("MSE_OT", "MAE_OT"), "Target column (OT)", ot_note)
 
     with open(os.path.join(RESULT_DIR, "main_table.md"), "w", encoding="utf-8") as f:
         f.write(mv + "\n")

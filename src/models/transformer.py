@@ -5,24 +5,20 @@ transformer.py
 
 设计目的
 --------
-论文《Are Transformers Effective for Time Series Forecasting?》的核心论点是：
-即使引入自注意力，复杂 Transformer 在 LTSF 上也难以胜过极简线性模型。为公平验证这一点，
-本项目实现一个标准的 Transformer 编码器基线，与 DLinear 在**完全相同的数据划分、
-窗口切分、训练/评测协议**下对比。
+用小型 Transformer 编码器作为对照。它与 DLinear 使用相同的数据划分、窗口和测试指标，
+学习率与早停设置按模型分别指定，见 exp/trainer.py。
 
 结构
 ----
     x (B, L, C)
       ├─ 数值嵌入 Linear(C -> d_model)          ：把每个时间步的 C 个变量投影到 d_model
-      ├─ 正弦位置编码（Transformer 本身置换不变，需显式注入时间顺序）
+      ├─ 正弦位置编码（向自注意力层提供时间位置信息）
       ├─ N 层 TransformerEncoder（多头自注意力 + 前馈）
       ├─ 时间维投影 Linear(L -> pred_len)
       └─ 变量维投影 Linear(d_model -> C)
     输出 (B, pred_len, C)
 
-说明：这是“编码器 + 投影头”的简化但完整的 Transformer。它保留了多头自注意力这一
-Transformer 的本质机制，参数量（百万级）远大于 DLinear（万级），正好用于检验
-“注意力是否真的带来收益”。
+投影头直接输出整个预测窗口，不逐步自回归生成。
 """
 
 import math

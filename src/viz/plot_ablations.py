@@ -51,8 +51,8 @@ def main():
     ax_s = fig.add_subplot(gs_top[0, 0])
     ax_t = fig.add_subplot(gs_top[0, 1])
 
-    vmax_s = float(np.percentile(np.abs(W_s), 99))
-    im_s = ax_s.imshow(W_s, cmap="RdBu_r", vmin=-vmax_s, vmax=vmax_s, aspect="auto", origin="upper")
+    vmax_s = float(np.abs(W_s).max())
+    im_s = ax_s.imshow(W_s, cmap="RdBu_r", vmin=-vmax_s, vmax=vmax_s, aspect="auto", origin="upper", interpolation="nearest")
     ax_s.set_title("(a) Learned Seasonal Weights W_s (ETTh1, L=96 -> T=96)", fontsize=10.5, fontweight="bold", pad=7)
     ax_s.set_xlabel("Look-Back Step (0 = oldest, 95 = most recent)", fontsize=9.0)
     ax_s.set_ylabel("Forecast Horizon Step", fontsize=9.0)
@@ -61,8 +61,8 @@ def main():
     cb_s = fig.colorbar(im_s, ax=ax_s, fraction=0.046, pad=0.03)
     cb_s.ax.tick_params(labelsize=8)
 
-    vmax_t = float(np.percentile(np.abs(W_t), 99))
-    im_t = ax_t.imshow(W_t, cmap="RdBu_r", vmin=-vmax_t, vmax=vmax_t, aspect="auto", origin="upper")
+    vmax_t = float(np.abs(W_t).max())
+    im_t = ax_t.imshow(W_t, cmap="RdBu_r", vmin=-vmax_t, vmax=vmax_t, aspect="auto", origin="upper", interpolation="nearest")
     ax_t.set_title("(b) Learned Trend Weights W_t (ETTh1, L=96 -> T=96)", fontsize=10.5, fontweight="bold", pad=7)
     ax_t.set_xlabel("Look-Back Step (0 = oldest, 95 = most recent)", fontsize=9.0)
     ax_t.set_ylabel("Forecast Horizon Step", fontsize=9.0)
@@ -113,7 +113,7 @@ def main():
         ax.legend(loc="upper left", fontsize=7.8, frameon=True, facecolor="white", framealpha=0.92)
 
     fig.suptitle(
-        "DLinear Interpretability & Architecture Ablation: Learned Temporal Weights and Channel Sharing",
+        "DLinear: temporal weights and the effect of channel sharing",
         fontsize=12.4, fontweight="bold", y=0.985,
     )
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)

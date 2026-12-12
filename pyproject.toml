@@ -1,7 +1,7 @@
 [project]
 name = "dlinear-ltsf-reproduction"
 version = "1.0.0"
-description = "From-scratch PyTorch reproduction of DLinear / NLinear / Linear (AAAI 2023) with look-back sensitivity and RevIN extension studies"
+description = "DLinear, NLinear and Linear in PyTorch with look-back, RevIN and channel-sharing experiments"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"

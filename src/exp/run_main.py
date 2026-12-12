@@ -31,7 +31,6 @@ run_main.py  —— 阶段 3 主实验驱动
 
 import argparse
 import csv
-import json
 import os
 import sys
 import time
@@ -42,6 +41,7 @@ from data_provider.data_loader import build_dataset
 from baselines import last_value, historical_mean, linear_regression, arima
 from utils.metrics import MSE, MAE
 from exp.trainer import train_eval_neural
+from exp.make_table import load, export_json
 
 PROJ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RESULT_DIR = os.path.join(PROJ, "results")
@@ -132,28 +132,32 @@ def main():
     if args.fresh and os.path.exists(CSV_PATH):
         os.remove(CSV_PATH)
 
-    all_rows = []
+    existing = {(r["dataset"], int(r["pred_len"])) for r in load()} if os.path.exists(CSV_PATH) else set()
+    requested = [(ds, pl) for ds in args.datasets for pl in args.pred_lens]
+    if len(set(requested)) != len(requested) or existing.intersection(requested):
+        ap.error("Duplicate dataset/horizon. Choose new settings or use --fresh for a new CSV.")
+    # An interrupted batch must not leave a stale JSON snapshot beside a partial CSV.
+    if os.path.exists(JSON_PATH):
+        os.remove(JSON_PATH)
     grand_t0 = time.time()
     for dataset in args.datasets:
         for pred_len in args.pred_lens:
             print(f"\n========== {dataset}  pred_len={pred_len}  (seq_len={args.seq_len}) ==========")
             # 1) 统计基线
             for row in run_statistical(dataset, args.seq_len, pred_len):
-                all_rows.append(row); _append_csv(row)
+                _append_csv(row)
                 print(f"  [{row['model']:11s}] MSE={row['MSE']} MAE={row['MAE']} "
                       f"| OT MSE={row['MSE_OT']} MAE={row['MAE_OT']}  ({row['note']})")
             # 2) 神经模型
             for name in NEURAL_MODELS:
-                t0 = time.time()
                 r = train_eval_neural(name, dataset, args.seq_len, pred_len)
                 r["note"] = f"epochs_run={r.get('epochs_run')}"
-                all_rows.append(r); _append_csv(r)
+                _append_csv(r)
                 print(f"  [{name:11s}] MSE={r['MSE']} MAE={r['MAE']} "
                       f"| OT MSE={r['MSE_OT']} MAE={r['MAE_OT']} "
                       f"| params={r['n_params']:,} time={r['train_time_sec']}s")
 
-    with open(JSON_PATH, "w", encoding="utf-8") as f:
-        json.dump(all_rows, f, ensure_ascii=False, indent=2)
+    export_json(load())
 
     print(f"\n全部完成，用时 {time.time() - grand_t0:.1f}s")
     print(f"CSV  -> {CSV_PATH}")

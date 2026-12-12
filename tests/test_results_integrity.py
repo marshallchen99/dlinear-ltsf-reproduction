@@ -8,15 +8,53 @@ Verifies directly from the raw CSV files under `results/` that:
 """
 import csv
 import json
+import math
 import re
 import unittest
 from pathlib import Path
+
+import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "results"
 
 
 class TestCommittedResultsIntegrity(unittest.TestCase):
+    def test_main_json_preserves_every_csv_batch(self):
+        with (RESULTS / "main_results.csv").open(encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f))
+        records = json.loads((RESULTS / "main_results.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(records), len(rows))
+        for row, record in zip(rows, records):
+            with self.subTest(dataset=row["dataset"], model=row["model"], horizon=row["pred_len"]):
+                self.assertEqual(record["seq_len"], 96)
+                for key, raw in row.items():
+                    if not raw or key in ("dataset", "kind", "model", "note"):
+                        self.assertEqual(raw, record[key])
+                    else:
+                        self.assertTrue(math.isfinite(record[key]))
+                        self.assertEqual(float(raw), record[key])
+                if row["kind"] == "neural":
+                    self.assertEqual(row["note"], f"epochs_run={record['epochs_run']}")
+
+    def test_forecast_window_and_series_alignment(self):
+        with (RESULTS / "etth1_forecast.csv").open(encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual([int(row["step"]) for row in rows], list(range(-96, 96)))
+        self.assertTrue(all(math.isfinite(float(row["OT"])) for row in rows))
+        for name in ("DLinear", "Transformer"):
+            self.assertTrue(all(row[name] == "" for row in rows[:96]))
+            self.assertTrue(all(math.isfinite(float(row[name])) for row in rows[96:]))
+        # When the raw dataset is present, reconstruct the target independently of the loader.
+        path = ROOT / "data" / "ETTh1.csv"
+        if path.is_file():
+            with path.open(encoding="utf-8", newline="") as f:
+                ot = np.array([float(row["OT"]) for row in csv.DictReader(f)])
+            train = ot[:12 * 30 * 24]
+            start = 16 * 30 * 24 + (4 * 30 * 24 - 96 + 1) // 2
+            expected = (ot[start-96:start+96] - train.mean()) / train.std()
+            np.testing.assert_allclose([float(r["OT"]) for r in rows], expected, atol=1e-5)
+
     def test_main_results_complete_and_matches_summary_stats(self):
         with (RESULTS / "main_results.csv").open("r", encoding="utf-8", newline="") as f:
             rows = list(csv.DictReader(f))
@@ -27,7 +65,8 @@ class TestCommittedResultsIntegrity(unittest.TestCase):
         models = sorted({r["model"] for r in rows})
         self.assertEqual(datasets, ["ETTh1", "ETTm1", "Exchange", "Weather"])
         self.assertEqual(horizons, [96, 192, 336, 720])
-        self.assertEqual(len(models), 9)
+        self.assertEqual(set(models), {"Last-Value", "HistMean", "LinearReg", "ARIMA",
+                                       "DLinear", "Linear", "NLinear", "Transformer", "LSTM"})
 
         by_key = {(r["dataset"], int(r["pred_len"]), r["model"]): r for r in rows}
         self.assertEqual(len(by_key), 144)
@@ -46,7 +85,7 @@ class TestCommittedResultsIntegrity(unittest.TestCase):
                         wins += 1
                     ratios.append(dp / dl)
             self.assertEqual(wins, summary[key]["lin_wins"])
-            self.assertAlmostEqual(sum(ratios) / len(ratios), summary[key]["avg_deep/lin_MSE_ratio"], delta=0.05)
+            self.assertEqual(round(sum(ratios) / len(ratios), 2), summary[key]["avg_deep/lin_MSE_ratio"])
 
         # Recompute DLinear average rank among the 8 multivariate methods
         mv_models = [m for m in models if m != "ARIMA"]
@@ -107,22 +146,30 @@ class TestCommittedResultsIntegrity(unittest.TestCase):
         total_wins = 0
         for ds in ("ETTh1", "Weather", "Exchange"):
             ds_wins = 0
+            deltas = []
             for h in (96, 192, 336, 720):
-                self.assertAlmostEqual(by_key[(ds, h, False)], main_dl[(ds, h)], places=4)
+                self.assertEqual(by_key[(ds, h, False)], main_dl[(ds, h)])
+                deltas.append(100 * (by_key[(ds, h, True)] / by_key[(ds, h, False)] - 1))
                 if by_key[(ds, h, True)] < by_key[(ds, h, False)]:
                     ds_wins += 1
                     total_wins += 1
             self.assertEqual(ds_wins, stats["by_dataset"][ds]["individual_wins"])
+            self.assertEqual(round(sum(deltas) / len(deltas), 2), stats["by_dataset"][ds]["avg_delta_pct"])
         self.assertEqual(total_wins, stats["total_individual_wins"])
 
-        # Verify saved ETTh1 weights file exists and is non-empty
-        w_path = RESULTS / "etth1_dlinear_weights.npz"
-        self.assertTrue(w_path.is_file() and w_path.stat().st_size > 10_000)
+        shared = next(r for r in rows if r["dataset"] == "ETTh1" and r["pred_len"] == "96"
+                      and r["individual"] == "False")
+        with np.load(RESULTS / "etth1_dlinear_weights.npz") as weights:
+            for key in ("W_seasonal", "W_trend"):
+                self.assertEqual(weights[key].shape, (96, 96))
+                self.assertTrue(np.isfinite(weights[key]).all())
+            for key in ("mse", "mae"):
+                self.assertEqual(weights[key].item(), float(shared[key.upper()]))
 
     def test_all_readme_and_doc_local_links_resolve(self):
         md_link = re.compile(r"!?\[[^\]]*\]\(([^)#]+)(?:#[^)]+)?\)")
         img_src = re.compile(r'src="([^"]+)"')
-        for doc_rel in ("README.md", "README_zh.md", "docs/method_and_protocol.md"):
+        for doc_rel in ("README.md", "README_zh.md", "docs/method_and_protocol.md", "docs/core_algorithm.md"):
             doc = ROOT / doc_rel
             text = doc.read_text(encoding="utf-8")
             targets = md_link.findall(text) + img_src.findall(text)
